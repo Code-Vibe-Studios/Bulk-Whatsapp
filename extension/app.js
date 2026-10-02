@@ -136,6 +136,7 @@
     els.skip.disabled = !state.running;
     els.stop.disabled = !state.running;
     els.reset.disabled = state.running;
+    if (EXT && !$('update-banner').hidden) $('btn-update').disabled = state.running;
     for (const el of [els.numbers, els.cc, els.dedupe, els.message, els.footer]) el.disabled = state.running;
     els.autosend.disabled = state.running || !EXT;
     els.mode.disabled = state.running || els.autosend.checked;
@@ -382,6 +383,46 @@
   }
 
   for (const el of [els.dedupe, els.mode, els.delay, els.jitter, els.autosend]) el.addEventListener('change', () => { persist(); refreshList(); });
+
+  // ---------- updates ----------
+  // Installed from the Chrome Web Store, Chrome downloads new versions by itself; the
+  // background script records one as ready (bulkwaUpdate) and we offer to apply it now.
+  // Unpacked (developer) installs have no update_url and never auto-update.
+  async function checkForUpdate() {
+    if (!EXT) return;
+    const manifest = chrome.runtime.getManifest();
+    $('version').textContent = 'v' + manifest.version;
+    if (!manifest.update_url) return;
+    const { bulkwaUpdate } = await chrome.storage.local.get('bulkwaUpdate');
+    if (bulkwaUpdate) return showUpdate(bulkwaUpdate);
+    try {
+      const r = await chrome.runtime.requestUpdateCheck();
+      // the download finishes in the background, then onUpdateAvailable stores bulkwaUpdate
+      if (r && r.status === 'update_available') $('version').textContent += ` (downloading v${r.version}…)`;
+    } catch { /* throttled: Chrome allows only a few checks per hour */ }
+  }
+
+  function showUpdate(version) {
+    $('update-text').textContent = `Version ${version} is ready.` +
+      (state.running ? ' Finish or stop the current run, then update.' : '');
+    $('btn-update').disabled = state.running;
+    $('update-banner').hidden = false;
+  }
+
+  $('btn-update').addEventListener('click', async () => {
+    if (state.running) return;
+    persist();
+    await chrome.storage.local.set({ bulkwaReopen: true }); // background reopens this page after updating
+    chrome.runtime.reload();
+  });
+
+  if (EXT) {
+    chrome.storage.onChanged.addListener((changes) => {
+      if (changes.bulkwaUpdate && changes.bulkwaUpdate.newValue) showUpdate(changes.bulkwaUpdate.newValue);
+    });
+    checkForUpdate();
+    setInterval(checkForUpdate, 30 * 60 * 1000);
+  }
 
   // live countdown in the table
   setInterval(() => { if (state.running && !state.paused && !state.needsClick) render(); }, 1000);

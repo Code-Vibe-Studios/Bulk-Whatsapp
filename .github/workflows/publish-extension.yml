@@ -1,0 +1,62 @@
+name: Publish extension
+
+# Builds extension.zip on every change to extension/. When the version in
+# extension/manifest.json changed (or on a manual run) and the Chrome Web Store
+# secrets are set, it uploads and publishes it. Installed copies then update
+# themselves and the sender page shows "Update now".
+#
+# Secrets (Settings → Secrets and variables → Actions), see README "Publishing":
+#   CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN
+
+on:
+  push:
+    branches: [main]
+    paths: ['extension/**']
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build extension.zip
+        run: ./scripts/package-extension.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: extension.zip
+
+      - name: Decide whether to publish
+        id: decide
+        env:
+          HAS_SECRETS: ${{ secrets.CWS_REFRESH_TOKEN != '' }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          version=$(jq -r .version extension/manifest.json)
+          previous=""
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            previous=$(git show "$BEFORE:extension/manifest.json" 2>/dev/null | jq -r .version || true)
+          fi
+          echo "version=$version previous=${previous:-none}"
+          if [ "$HAS_SECRETS" != "true" ]; then
+            echo "::notice::Chrome Web Store secrets not set; built extension.zip only."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$version" != "$previous" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Version $version unchanged; bump it in extension/manifest.json to release."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload and publish to Chrome Web Store
+        if: steps.decide.outputs.publish == 'true'
+        env:
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: npx --yes chrome-webstore-upload-cli@3 upload --source extension.zip --auto-publish

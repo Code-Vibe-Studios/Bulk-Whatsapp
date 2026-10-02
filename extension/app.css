@@ -73,3 +73,11 @@
   details summary { cursor: pointer; color: var(--text); font-weight: 600; }
   kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: 0.85em; }
 .send-card { margin-top: 16px; }
+.version { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+.update-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 16px; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--accent); background: var(--row-active); font-weight: 600;
+}
+.update-banner[hidden] { display: none; }
+.update-banner button { margin: 0; }

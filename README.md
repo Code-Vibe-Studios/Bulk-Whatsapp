@@ -43,6 +43,39 @@ This automates WhatsApp Web, which WhatsApp does not officially support. Keep vo
 only message people who expect it. For large-scale or business sending, use the official
 WhatsApp Business Platform (Cloud API).
 
+## Updates and publishing
+
+Extensions loaded with **Load unpacked** never update themselves. To ship updates to customers
+without them downloading anything, publish the extension to the Chrome Web Store (it can be
+**Unlisted**, so only people with the link can find it). Then:
+
+- Chrome downloads new versions in the background.
+- The sender page shows **"Version x is ready. Update now"**. One click restarts the extension
+  on the new version and reopens the sender with the customer's numbers and message kept.
+  The button is disabled while a run is in progress.
+
+### One-time setup
+
+1. Create a Chrome Web Store developer account (one-time $5 fee):
+   https://chrome.google.com/webstore/devconsole
+2. Build the zip with `./scripts/package-extension.sh` (or download the `extension` artifact
+   from the "Publish extension" GitHub Action) and upload it as a new item. Fill in the store
+   listing and privacy tab (the extension collects no data), set visibility to **Unlisted**,
+   and submit for review. Note the extension ID.
+3. Create Chrome Web Store API credentials (client ID, client secret, refresh token). The
+   steps are at https://github.com/fregante/chrome-webstore-upload-keys
+4. In GitHub: Settings → Secrets and variables → Actions, add `CWS_EXTENSION_ID`,
+   `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`.
+5. Customers install once from the store link (and remove any unpacked copy).
+
+### Releasing an update
+
+1. Change the code and raise `"version"` in `extension/manifest.json` (e.g. 1.3.0 → 1.3.1).
+2. Merge to `main`. The **Publish extension** action uploads and publishes it.
+3. After the store review (often hours, sometimes a few days), customers see **Update now**.
+
+Pushes that don't change the version only build the zip; nothing is published.
+
 ## Open-with modes
 
 | Mode | What happens |
