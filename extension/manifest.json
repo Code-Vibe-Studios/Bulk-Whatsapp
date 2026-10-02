@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Bulk WhatsApp Auto-Send",
+  "version": "1.0.0",
+  "description": "Presses Send in WhatsApp Web for chats opened by the Bulk WhatsApp Sender page.",
+  "content_scripts": [
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

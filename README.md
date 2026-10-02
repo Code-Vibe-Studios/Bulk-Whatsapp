@@ -18,6 +18,25 @@ No server, no install, no WhatsApp API: just open `index.html` in a browser.
 Controls: **Pause/Resume**, **Open next now** (or press `N`), **Skip**, **Stop** (Start again
 continues where you stopped), **Reset progress**.
 
+## Auto-send (Chrome / Edge extension)
+
+WhatsApp links only pre-fill a message. To have it sent automatically:
+
+1. Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**.
+2. Click **Load unpacked** and choose the `extension` folder of this project.
+3. Log in at https://web.whatsapp.com with the number you want to send from.
+4. In the sender page tick **Auto-send**, set 15–20 seconds between chats, and click **Start**.
+
+The extension only acts on chats opened by this page (links carrying `#bulkwa-autosend`). It
+waits for the message to appear in the chat box, presses Send, and checks the box cleared.
+The table marks each number **sent** or **failed** (for example "number is not on WhatsApp")
+when the browser keeps the page linked to the WhatsApp tab. Otherwise it shows **opened** and
+the result is shown as a banner at the top of WhatsApp Web.
+
+This automates WhatsApp Web, which WhatsApp does not officially support. Keep volumes low and
+only message people who expect it. For large-scale or business sending, use the official
+WhatsApp Business Platform (Cloud API).
+
 ## Open-with modes
 
 | Mode | What happens |
