@@ -314,7 +314,8 @@
     render();
   }
 
-  function start() {
+  async function start() {
+    if (!(await window.bulkwaLicense.ensureFresh())) { notice('Your subscription needs attention — see above.', 'bad'); return; }
     refreshList();
     if (!els.message.value.trim()) { notice('Write a message first.', 'bad'); return; }
     if (!queue().length) { notice('Add at least one valid number.', 'bad'); return; }

@@ -14,6 +14,18 @@
   </div>
   <h1>Bulk WhatsApp Sender <span class="version" id="version"></span></h1>
   <p class="sub">Paste a list of numbers, write one message, and it opens a WhatsApp chat for each number in turn with the message filled in.</p>
+  <p class="license-line" id="license-line"></p>
+
+  <section class="card gate" id="license-gate">
+    <h2>Activate your subscription</h2>
+    <p>Enter the licence key from your purchase email. Don't have one yet? <a id="license-buy" target="_blank" rel="noopener">Subscribe here</a>.</p>
+    <form id="license-form" class="gate-form">
+      <input id="license-key" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off" spellcheck="false">
+      <button class="primary" id="license-activate" type="submit">Activate</button>
+    </form>
+    <p class="gate-error" id="license-error" role="alert"></p>
+    <p><a id="license-renew" target="_blank" rel="noopener" hidden>Renew your subscription</a></p>
+  </section>
 
   <div class="grid">
     <section class="card">
@@ -100,6 +112,8 @@
   </section>
 </main>
 
+<script src="config.js"></script>
+<script src="license.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

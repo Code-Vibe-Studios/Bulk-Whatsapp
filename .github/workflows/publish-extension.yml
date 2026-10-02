@@ -52,6 +52,14 @@ jobs:
             echo "publish=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Check licensing is configured
+        if: steps.decide.outputs.publish == 'true'
+        run: |
+          if grep -Eq '^\s*storeId:\s*null' extension/config.js; then
+            echo "::error::extension/config.js has no Lemon Squeezy storeId, so the build would be free to use. Fill it in before publishing."
+            exit 1
+          fi
+
       - name: Upload and publish to Chrome Web Store
         if: steps.decide.outputs.publish == 'true'
         env:

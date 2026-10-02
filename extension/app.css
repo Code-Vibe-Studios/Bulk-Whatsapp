@@ -81,3 +81,15 @@
 }
 .update-banner[hidden] { display: none; }
 .update-banner button { margin: 0; }
+.license-line { margin: -12px 0 16px; font-size: 0.85rem; color: var(--muted); }
+.license-line:empty { display: none; }
+.warn-text { color: var(--warn); }
+.link-button { border: 0; background: none; padding: 0; font: inherit; font-weight: 400; color: var(--info); text-decoration: underline; cursor: pointer; }
+.gate { display: none; max-width: 560px; }
+body.locked .gate { display: block; }
+body.locked .grid, body.locked .send-card { display: none; }
+.gate-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.gate-form input { flex: 1 1 260px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.gate-form button { margin: 0; }
+.gate-error { color: var(--bad); min-height: 1.5em; margin: 8px 0 0; }
+.gate a { color: var(--info); }

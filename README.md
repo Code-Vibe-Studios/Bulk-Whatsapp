@@ -43,6 +43,37 @@ This automates WhatsApp Web, which WhatsApp does not officially support. Keep vo
 only message people who expect it. For large-scale or business sending, use the official
 WhatsApp Business Platform (Cloud API).
 
+## Subscription (Lemon Squeezy)
+
+The sender only works with an active subscription. Customers buy through your Lemon Squeezy
+checkout, receive a licence key by email, and paste it into the sender once. The extension
+checks the key with Lemon Squeezy directly (no server needed):
+
+- It re-checks every 12 hours. When a subscription is cancelled and runs out, or payments
+  fail, Lemon Squeezy expires the key and the sender locks with a **Renew** link.
+- Without internet it keeps working for up to 3 days since the last successful check.
+- Keys from other stores or products are rejected. Each key works on as many browsers as the
+  product's activation limit; customers can free one with **Remove from this browser**.
+
+### Seller setup
+
+1. Create a store at https://lemonsqueezy.com and a **subscription** product (monthly
+   and/or yearly price).
+2. On the product, turn on **Generate license keys** and set the activation limit (how many
+   browsers one subscription can use, e.g. 1 or 2). Don't give the key its own fixed length:
+   for subscription products Lemon Squeezy expires the key when the subscription ends.
+3. Fill in `extension/config.js`: `storeId` (Settings → Stores), `productIds` (the product's
+   ID) and `checkoutUrl` (the product's Share link).
+4. Raise the version and publish (below). The publish Action refuses to publish while
+   `storeId` is empty, so a free build can't reach customers by accident.
+
+While `storeId` is empty, licensing is off and the sender shows a "Licensing is off" note.
+Use that for your own testing.
+
+The check runs inside the customer's browser, so a technical user could edit their copy to
+skip it. That's the trade-off for not running a server; it stops normal customers, which is
+what matters at this scale.
+
 ## Updates and publishing
 
 Extensions loaded with **Load unpacked** never update themselves. To ship updates to customers
@@ -60,7 +91,7 @@ without them downloading anything, publish the extension to the Chrome Web Store
    https://chrome.google.com/webstore/devconsole
 2. Build the zip with `./scripts/package-extension.sh` (or download the `extension` artifact
    from the "Publish extension" GitHub Action) and upload it as a new item. Fill in the store
-   listing and privacy tab (the extension collects no data), set visibility to **Unlisted**,
+   listing and privacy tab (the extension sends only the licence key to Lemon Squeezy), set visibility to **Unlisted**,
    and submit for review. Note the extension ID.
 3. Create Chrome Web Store API credentials (client ID, client secret, refresh token). The
    steps are at https://github.com/fregante/chrome-webstore-upload-keys
