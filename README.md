@@ -12,6 +12,8 @@ No server and no WhatsApp API. The page lives in `extension/app.html`; `index.ht
 2. Paste numbers, one per line. To add a name, put it after a comma: `9876543210, Ravi`.
    Numbers without a country code get the "Default country code" added.
 3. Write the message. `{name}` is replaced with each contact's name.
+   The **Footer line** (default `#This_is_a_property_of_code_vibe_studios`) is added after a
+   blank line at the end. Clear it to send without a footer.
 4. Pick the delay between chats and click **Start**.
 5. With auto-send, messages go out on their own. In manual mode, press **Enter** in the
    WhatsApp tab for each chat before the next one loads.

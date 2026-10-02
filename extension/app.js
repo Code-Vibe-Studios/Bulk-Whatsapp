@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const els = {
-    numbers: $('numbers'), cc: $('cc'), dedupe: $('dedupe'), message: $('message'),
+    numbers: $('numbers'), cc: $('cc'), dedupe: $('dedupe'), message: $('message'), footer: $('footer'),
     delay: $('delay'), mode: $('mode'), jitter: $('jitter'), autosend: $('autosend'),
     start: $('btn-start'), pause: $('btn-pause'), next: $('btn-next'),
     skip: $('btn-skip'), stop: $('btn-stop'), reset: $('btn-reset'),
@@ -15,11 +15,11 @@
 
   // ---------- persistence (per-browser convenience only) ----------
   const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } })();
-  for (const k of ['numbers', 'cc', 'message', 'delay', 'mode']) if (saved[k] != null) els[k].value = saved[k];
+  for (const k of ['numbers', 'cc', 'message', 'footer', 'delay', 'mode']) if (saved[k] != null) els[k].value = saved[k];
   for (const k of ['dedupe', 'jitter', 'autosend']) if (saved[k] != null) els[k].checked = saved[k];
   function persist() {
     const data = {};
-    for (const k of ['numbers', 'cc', 'message', 'delay', 'mode']) data[k] = els[k].value;
+    for (const k of ['numbers', 'cc', 'message', 'footer', 'delay', 'mode']) data[k] = els[k].value;
     for (const k of ['dedupe', 'jitter', 'autosend']) data[k] = els[k].checked;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {}
   }
@@ -63,15 +63,17 @@
   }
 
   function buildText(contact) {
-    return els.message.value.replace(/\{name\}/gi, contact.name || '').replace(/[ \t]+([,.!?])/g, '$1');
+    const body = els.message.value.replace(/\{name\}/gi, contact.name || '').replace(/[ \t]+([,.!?])/g, '$1').trimEnd();
+    const footer = els.footer.value.trim();
+    return footer ? `${body}\n\n${footer}` : body;
   }
 
-  // 'auto' = WhatsApp Web plus a marker the auto-send extension looks for
+  // 'auto' = WhatsApp Web, with the extension pressing Send
   const currentMode = () => (els.autosend.checked ? 'auto' : els.mode.value);
 
   function buildUrl(contact, mode) {
     const text = encodeURIComponent(buildText(contact));
-    if (mode === 'auto') return `https://web.whatsapp.com/send?phone=${contact.phone}&text=${text}#bulkwa-autosend`;
+    if (mode === 'auto') return `https://web.whatsapp.com/send?phone=${contact.phone}&text=${text}`;
     if (mode === 'web') return `https://web.whatsapp.com/send?phone=${contact.phone}&text=${text}`;
     if (mode === 'app') return `whatsapp://send?phone=${contact.phone}&text=${text}`;
     return `https://wa.me/${contact.phone}?text=${text}`;
@@ -134,7 +136,7 @@
     els.skip.disabled = !state.running;
     els.stop.disabled = !state.running;
     els.reset.disabled = state.running;
-    for (const el of [els.numbers, els.cc, els.dedupe, els.message]) el.disabled = state.running;
+    for (const el of [els.numbers, els.cc, els.dedupe, els.message, els.footer]) el.disabled = state.running;
     els.autosend.disabled = state.running || !EXT;
     els.mode.disabled = state.running || els.autosend.checked;
 
@@ -264,6 +266,10 @@
 
     const contact = queue()[state.index];
     clearTimeout(state.timer);
+    if (state.lockedMode === 'auto' && EXT) {
+      // tells the content script this chat is ours to send
+      await chrome.storage.local.set({ bulkwaPending: { phone: contact.phone, at: Date.now() } });
+    }
     const ok = await openUrl(buildUrl(contact, state.lockedMode), fromClick);
     if (!state.running) return;
     if (!ok) {
@@ -359,7 +365,7 @@
     }
   });
 
-  for (const el of [els.numbers, els.cc, els.message]) el.addEventListener('input', refreshList);
+  for (const el of [els.numbers, els.cc, els.message, els.footer]) el.addEventListener('input', refreshList);
   // status reports from the auto-send content script
   if (EXT) {
     chrome.runtime.onMessage.addListener((d) => { if (d && d.source === 'bulk-wa') onReport(d); });
