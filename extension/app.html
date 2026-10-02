@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulk WhatsApp Sender</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <h1>Bulk WhatsApp Sender</h1>
+  <p class="sub">Paste a list of numbers, write one message, and it opens a WhatsApp chat for each number in turn with the message filled in.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. Numbers</h2>
+      <label for="numbers">One per line <span class="hint">(commas also work). Optional name after a comma: <code>9876543210, Ravi</code></span></label>
+      <textarea id="numbers" placeholder="919876543210&#10;+91 98765 43211, Priya&#10;09876543212, Ravi"></textarea>
+      <div class="row">
+        <div>
+          <label for="cc">Default country code <span class="hint">(added to short numbers)</span></label>
+          <input id="cc" inputmode="numeric" placeholder="e.g. 91" value="91">
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <label class="check"><input type="checkbox" id="dedupe" checked> Remove duplicates</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Message</h2>
+      <label for="message">Message <span class="hint">— use <code>{name}</code> to insert the name from the list</span></label>
+      <textarea id="message" placeholder="Hi {name}, ..."></textarea>
+      <div class="row">
+        <div>
+          <label for="delay">Seconds between chats <span class="hint">(with auto-send: pause after each message is sent)</span></label>
+          <input id="delay" type="number" min="1" step="0.5" value="3">
+        </div>
+        <div>
+          <label for="mode">Open with</label>
+          <select id="mode">
+            <option value="wame">wa.me link</option>
+            <option value="web">WhatsApp Web (direct)</option>
+            <option value="app">WhatsApp desktop app</option>
+          </select>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="jitter" checked> Add a small random delay (±30%)</label>
+      <label class="check"><input type="checkbox" id="autosend"> Auto-send <span class="hint">— needs the auto-send Chrome extension (see tips). Uses WhatsApp Web and waits for each message to be sent before the next.</span></label>
+    </section>
+  </div>
+
+  <section class="card send-card">
+    <h2>3. Send</h2>
+    <div class="stats">
+      <span>Valid numbers: <b id="s-total">0</b></span>
+      <span>Invalid: <b id="s-invalid">0</b></span>
+      <span>Opened: <b id="s-done">0</b></span>
+      <span>Estimated time: <b id="s-eta">—</b></span>
+      <span>Status: <b id="s-state">Idle</b></span>
+    </div>
+    <div class="bar"><div id="progress"></div></div>
+    <div class="buttons">
+      <button class="primary" id="btn-start">Start</button>
+      <button id="btn-pause" disabled>Pause</button>
+      <button id="btn-next" disabled title="Shortcut: N">Open next now</button>
+      <button id="btn-skip" disabled>Skip</button>
+      <button id="btn-stop" disabled>Stop</button>
+      <button id="btn-reset">Reset progress</button>
+    </div>
+    <div class="notice" id="notice"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Number</th><th>Name</th><th>Status</th><th>Link</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <details>
+      <summary>How it works / tips</summary>
+      <ul>
+        <li>WhatsApp links only <b>open a chat with the message pre-filled</b>. Without the extension, press <kbd>Enter</kbd> in WhatsApp for each chat before the next one opens.</li>
+        <li><b>Auto-send:</b> in Chrome or Edge, open <code>chrome://extensions</code>, turn on <b>Developer mode</b>, click <b>Load unpacked</b> and pick the <code>extension</code> folder from this project. Then open the sender from the extension's <b>toolbar icon</b> (pin it from the puzzle-piece menu). Log in at web.whatsapp.com, tick <b>Auto-send</b>, then Start. Your open WhatsApp Web tab is reused; Send is pressed only in chats opened by this page.</li>
+        <li>On Start, a separate WhatsApp tab/window is opened and reused for every number. Keep it open. If your browser blocks it, allow pop-ups for this page.</li>
+        <li>If the browser stops letting this page control that tab, the run pauses and asks you to click <b>Open next now</b> for each chat (or press <kbd>N</kbd>).</li>
+        <li><b>WhatsApp Web (direct)</b> skips the wa.me "Continue to chat" page. Make sure you are logged in at web.whatsapp.com first.</li>
+        <li><b>Desktop app</b> mode opens the installed WhatsApp app. Your browser will ask for permission the first time; tick "Always allow".</li>
+        <li>Numbers need the country code. Short numbers (10 digits or fewer, or starting with 0) get the default country code added.</li>
+        <li>Only message people who expect to hear from you. Sending many unsolicited messages can get your WhatsApp number banned.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

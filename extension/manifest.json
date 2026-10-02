@@ -1,8 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Bulk WhatsApp Auto-Send",
-  "version": "1.0.0",
-  "description": "Presses Send in WhatsApp Web for chats opened by the Bulk WhatsApp Sender page.",
+  "name": "Bulk WhatsApp Sender",
+  "version": "1.1.0",
+  "description": "Send one message to a list of WhatsApp numbers through WhatsApp Web. Click the toolbar icon to open the sender.",
+  "action": { "default_title": "Open Bulk WhatsApp Sender" },
+  "background": { "service_worker": "background.js" },
+  "host_permissions": ["https://web.whatsapp.com/*"],
   "content_scripts": [
     {
       "matches": ["https://web.whatsapp.com/*"],

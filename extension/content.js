@@ -32,9 +32,9 @@
       status === 'sent' ? `Bulk sender: sent to +${phone}` : `Bulk sender: NOT sent to +${phone} (${detail})`,
       status === 'sent' ? '#1e8e3e' : '#c62828'
     );
-    try {
-      if (window.opener) window.opener.postMessage({ source: 'bulk-wa', status, phone, detail }, '*');
-    } catch (_) { /* opener detached by the browser; the sender page falls back to its timer */ }
+    const msg = { source: 'bulk-wa', status, phone, detail };
+    try { chrome.runtime.sendMessage(msg).catch(() => {}); } catch (_) { /* extension reloaded */ }
+    try { if (window.opener) window.opener.postMessage(msg, '*'); } catch (_) { /* link cut by WhatsApp */ }
   }
 
   const composer = () =>

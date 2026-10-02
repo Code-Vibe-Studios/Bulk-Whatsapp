@@ -1,0 +1,75 @@
+  :root {
+    --bg: #f4f6f5; --card: #ffffff; --text: #1b2421; --muted: #5f6d68;
+    --border: #d9e0dd; --accent: #128c7e; --accent-ink: #ffffff;
+    --ok: #1e8e3e; --warn: #b26a00; --bad: #c62828; --info: #1565c0;
+    --row-active: #e6f4f1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1513; --card: #18201d; --text: #e6ece9; --muted: #9aa8a3;
+      --border: #2b3632; --accent: #25d366; --accent-ink: #0b1a12;
+      --ok: #5fd07a; --warn: #f0b04a; --bad: #ff6b6b; --info: #6ab0ff;
+      --row-active: #1f2e29;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .card h2 { font-size: 1rem; margin: 0 0 10px; }
+  label { display: block; font-weight: 600; margin: 10px 0 4px; }
+  .hint { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+  textarea, input, select {
+    width: 100%; font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  }
+  textarea { resize: vertical; min-height: 160px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9rem; }
+  #message { font-family: inherit; font-size: 0.95rem; min-height: 140px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 400; margin-top: 10px; }
+  .check input { width: auto; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  button {
+    font: inherit; font-weight: 600; border-radius: 8px; padding: 9px 16px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .stats { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0 12px; color: var(--muted); font-size: 0.9rem; }
+  .stats b { color: var(--text); }
+  .bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .notice {
+    margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem;
+    border: 1px solid var(--border); background: var(--bg); display: none;
+  }
+  .notice.show { display: block; }
+  .notice.warn { border-color: var(--warn); }
+  .notice.bad { border-color: var(--bad); }
+  .table-wrap { max-height: 420px; overflow: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--card); }
+  tr.active td { background: var(--row-active); }
+  .st-pending { color: var(--muted); }
+  .st-opened { color: var(--info); }
+  .st-sent { color: var(--ok); font-weight: 600; }
+  .st-failed { color: var(--bad); font-weight: 600; }
+  .st-skipped { color: var(--warn); }
+  .st-invalid { color: var(--bad); }
+  .st-current { color: var(--info); font-weight: 600; }
+  td a { color: var(--info); }
+  details { margin-top: 16px; color: var(--muted); font-size: 0.9rem; }
+  details summary { cursor: pointer; color: var(--text); font-weight: 600; }
+  kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: 0.85em; }
+.send-card { margin-top: 16px; }
